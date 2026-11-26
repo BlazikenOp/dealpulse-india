@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DealPulse India — Early-Stage VC Deal Sourcing Terminal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            terminal: {
+              bg: "#0B0F19",
+              surface: "#111827",
+              elevated: "#161F31",
+            },
+          },
+        },
+      },
+    };
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body class="min-h-screen bg-[#0B0F19] text-slate-200 terminal-backdrop selection:bg-emerald-500/30 selection:text-emerald-200">
+  <!-- Top Header Bar -->
+  <header class="sticky top-0 z-30 border-b border-slate-800/80 bg-[#0B0F19]/90 backdrop-blur-md">
+    <div class="mx-auto flex max-w-[1480px] flex-wrap items-center justify-between gap-4 px-4 py-3.5 sm:px-6">
+      <div class="flex items-center gap-3.5">
+        <div class="flex h-9 w-9 items-center justify-center rounded-lg border border-emerald-500/30 bg-emerald-500/10 text-emerald-400 shadow-inner">
+          <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 17l5-5 4 4 9-9" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M17 7h4v4" />
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2.5">
+            <h1 class="text-base font-semibold tracking-tight text-slate-100 sm:text-lg">DealPulse India</h1>
+            <span class="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/25 bg-emerald-500/10 px-2 py-0.5 text-[10px] font-medium uppercase tracking-wider text-emerald-400">
+              <span class="live-dot h-1.5 w-1.5 rounded-full bg-emerald-400"></span>
+              Live Feed
+            </span>
+          </div>
+          <p class="text-xs text-slate-400">Early-Stage VC Deal Sourcing Terminal · India Tech Corridor</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2.5">
+        <span id="last-synced-badge" class="hidden text-xs text-slate-400 font-mono-num lg:inline-block">
+          Syncing...
+        </span>
+
+        <button
+          id="export-csv-btn"
+          type="button"
+          class="inline-flex items-center gap-2 rounded-lg border border-slate-700/80 bg-[#111827] px-3.5 py-2 text-xs font-medium text-slate-200 transition hover:border-slate-600 hover:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500/40"
+        >
+          <svg class="h-3.5 w-3.5 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2" />
+          </svg>
+          Export CSV
+        </button>
+
+        <button
+          id="refresh-btn"
+          type="button"
+          class="inline-flex items-center gap-2 rounded-lg border border-emerald-500/40 bg-emerald-500/15 px-3.5 py-2 text-xs font-semibold text-emerald-300 transition hover:bg-emerald-500/25 focus:outline-none focus:ring-2 focus:ring-emerald-500/40 disabled:cursor-not-allowed disabled:opacity-60"
+        >
+          <svg id="refresh-icon" class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+          </svg>
+          <svg id="refresh-spinner" class="hidden h-3.5 w-3.5 animate-spin" viewBox="0 0 24 24" fill="none">
+            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3"></circle>
+            <path class="opacity-85" fill="currentColor" d="M4 12a8 8 0 018-8v3a5 5 0 00-5 5H4z"></path>
+          </svg>
+          <span id="refresh-btn-label">Refresh Live Signals</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="mx-auto max-w-[1480px] space-y-5 px-4 py-5 sm:px-6">
+    <!-- KPI Summary Row (4 Cards) -->
+    <section aria-label="Portfolio Metrics" class="grid grid-cols-1 gap-3.5 sm:grid-cols-2 xl:grid-cols-4">
+      <div class="rounded-xl border border-slate-800/90 bg-[#111827] p-4 shadow-sm">
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] font-medium uppercase tracking-wider text-slate-400">Total Startups Tracked</span>
+          <span class="rounded bg-slate-800/90 px-1.5 py-0.5 text-[10px] font-mono-num text-slate-400">UNIVERSE</span>
+        </div>
+        <div class="mt-2.5 flex items-baseline justify-between">
+          <span id="kpi-total" class="text-2xl font-bold text-slate-100 font-mono-num">0</span>
+          <span id="kpi-total-sub" class="text-xs text-slate-400">GitHub · HN · Press</span>
+        </div>
+      </div>
+
+      <div class="rounded-xl border border-slate-800/90 bg-[#111827] p-4 shadow-sm">
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] font-medium uppercase tracking-wider text-slate-400">High-Momentum Signals</span>
+          <span class="rounded border border-emerald-500/25 bg-emerald-500/10 px-1.5 py-0.5 text-[10px] font-mono-num text-emerald-400">SCORE &ge; 75</span>
+        </div>
+        <div class="mt-2.5 flex items-baseline justify-between">
+          <span id="kpi-high-momentum" class="text-2xl font-bold text-emerald-400 font-mono-num">0</span>
+          <span id="kpi-high-momentum-sub" class="text-xs text-slate-400 font-mono-num">0% of tracked</span>
+        </div>
+      </div>
+
+      <div class="rounded-xl border border-slate-800/90 bg-[#111827] p-4 shadow-sm">
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] font-medium uppercase tracking-wider text-slate-400">Active Pipeline</span>
+          <span class="rounded border border-indigo-500/25 bg-indigo-500/10 px-1.5 py-0.5 text-[10px] font-mono-num text-indigo-300">WATCH + OUTREACH</span>
+        </div>
+        <div class="mt-2.5 flex items-baseline justify-between">
+          <span id="kpi-active-pipeline" class="text-2xl font-bold text-indigo-300 font-mono-num">0</span>
+          <span id="kpi-active-pipeline-sub" class="text-xs text-slate-400 font-mono-num">0 Watching · 0 Outreach</span>
+        </div>
+      </div>
+
+      <div class="rounded-xl border border-slate-800/90 bg-[#111827] p-4 shadow-sm">
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] font-medium uppercase tracking-wider text-slate-400">Average Momentum Score</span>
+          <span class="rounded border border-amber-500/25 bg-amber-500/10 px-1.5 py-0.5 text-[10px] font-mono-num text-amber-300">0–100 INDEX</span>
+        </div>
+        <div class="mt-2.5 flex items-baseline justify-between">
+          <span id="kpi-avg-score" class="text-2xl font-bold text-amber-300 font-mono-num">0.0</span>
+          <span id="kpi-top-score-sub" class="text-xs text-slate-400 font-mono-num">Peak: 0.0</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Filter & Search Bar -->
+    <section aria-label="Filters" class="rounded-xl border border-slate-800/90 bg-[#111827] p-3.5">
+      <div class="grid grid-cols-1 gap-3 md:grid-cols-12 md:items-center">
+        <!-- Search Input -->
+        <div class="relative md:col-span-4">
+          <svg class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="8" />
+            <path stroke-linecap="round" d="M21 21l-4.35-4.35" />
+          </svg>
+          <input
+            id="filter-search"
+            type="text"
+            placeholder="Search startup, description, city, or source..."
+            class="w-full rounded-lg border border-slate-700/80 bg-[#0B0F19] py-2 pl-9 pr-3 text-xs text-slate-200 placeholder-slate-500 focus:border-emerald-500/60 focus:outline-none focus:ring-1 focus:ring-emerald-500/40"
+          />
+        </div>
+
+        <!-- Sector Filter -->
+        <div class="md:col-span-2">
+          <select
+            id="filter-sector"
+            aria-label="Filter by Sector"
+            class="w-full rounded-lg border border-slate-700/80 bg-[#0B0F19] px-2.5 py-2 text-xs text-slate-200 focus:border-emerald-500/60 focus:outline-none focus:ring-1 focus:ring-emerald-500/40"
+          >
+            <option value="">All Sectors</option>
+          </select>
+        </div>
+
+        <!-- Stage Filter -->
+        <div class="md:col-span-2">
+          <select
+            id="filter-stage"
+            aria-label="Filter by Stage"
+            class="w-full rounded-lg border border-slate-700/80 bg-[#0B0F19] px-2.5 py-2 text-xs text-slate-200 focus:border-emerald-500/60 focus:outline-none focus:ring-1 focus:ring-emerald-500/40"
+          >
+            <option value="">All Stages</option>
+          </select>
+        </div>
+
+        <!-- Pipeline Status Filter -->
+        <div class="md:col-span-2">
+          <select
+            id="filter-status"
+            aria-label="Filter by Pipeline Status"
+            class="w-full rounded-lg border border-slate-700/80 bg-[#0B0F19] px-2.5 py-2 text-xs text-slate-200 focus:border-emerald-500/60 focus:outline-none focus:ring-1 focus:ring-emerald-500/40"
+          >
+            <option value="">All Statuses</option>
+            <option value="New Signal">New Signal</option>
+            <option value="Watching">Watching</option>
+            <option value="Outreach">Outreach</option>
+            <option value="Passed">Passed</option>
+          </select>
+        </div>
+
+        <!-- Min Score Slider -->
+        <div class="flex items-center gap-2.5 rounded-lg border border-slate-800 bg-[#0B0F19] px-3 py-1.5 md:col-span-2">
+          <div class="flex-1">
+            <div class="flex items-center justify-between text-[10px] uppercase tracking-wider text-slate-400">
+              <span>Min Score</span>
+              <span id="filter-min-score-label" class="font-mono-num font-semibold text-emerald-400">0</span>
+            </div>
+            <input
+              id="filter-min-score"
+              type="range"
+              min="0"
+              max="95"
+              step="5"
+              value="0"
+              class="score-slider mt-1 w-full"
+            />
+          </div>
+          <button
+            id="reset-filters-btn"
+            type="button"
+            title="Reset all filters"
+            class="rounded border border-slate-700/80 px-2 py-1 text-[10px] font-medium text-slate-400 transition hover:border-slate-600 hover:text-slate-200"
+          >
+            Reset
+          </button>
+        </div>
+      </div>
+
+      <div class="mt-2.5 flex items-center justify-between border-t border-slate-800/70 pt-2 text-[11px] text-slate-400">
+        <span id="results-count-label" class="font-mono-num">Loading startups...</span>
+        <span class="hidden sm:inline">Click any row to inspect 4-pillar momentum breakdown, signals &amp; analyst workflow</span>
+      </div>
+    </section>
+
+    <!-- Deal-Flow Table -->
+    <section aria-label="Deal Flow Table" class="overflow-hidden rounded-xl border border-slate-800/90 bg-[#111827] shadow-lg">
+      <div class="overflow-x-auto">
+        <table class="w-full border-collapse text-left">
+          <thead>
+            <tr class="border-b border-slate-800 bg-[#0E1422] text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+              <th class="sort-th px-4 py-3" data-sort="name">
+                <div class="flex items-center gap-1.5">Startup <span class="sort-indicator text-[10px] text-slate-600" data-key="name"></span></div>
+              </th>
+              <th class="sort-th px-3 py-3" data-sort="sector">
+                <div class="flex items-center gap-1.5">Sector <span class="sort-indicator text-[10px] text-slate-600" data-key="sector"></span></div>
+              </th>
+              <th class="sort-th px-3 py-3" data-sort="stage">
+                <div class="flex items-center gap-1.5">Stage <span class="sort-indicator text-[10px] text-slate-600" data-key="stage"></span></div>
+              </th>
+              <th class="sort-th px-3 py-3" data-sort="source">
+                <div class="flex items-center gap-1.5">Source <span class="sort-indicator text-[10px] text-slate-600" data-key="source"></span></div>
+              </th>
+              <th class="sort-th px-3 py-3" data-sort="github_stars">
+                <div class="flex items-center gap-1.5">Key Metrics <span class="sort-indicator text-[10px] text-slate-600" data-key="github_stars"></span></div>
+              </th>
+              <th class="sort-th px-3 py-3" data-sort="momentum_score">
+                <div class="flex items-center gap-1.5">Momentum Score <span class="sort-indicator text-[10px] text-emerald-400" data-key="momentum_score">▼</span></div>
+              </th>
+              <th class="sort-th px-4 py-3" data-sort="pipeline_status">
+                <div class="flex items-center gap-1.5">Pipeline Status <span class="sort-indicator text-[10px] text-slate-600" data-key="pipeline_status"></span></div>
+              </th>
+            </tr>
+          </thead>
+          <tbody id="deal-table-body" class="divide-y divide-slate-800/70 text-xs">
+            <tr>
+              <td colspan="7" class="px-4 py-12 text-center text-slate-400">
+                Loading deal-flow signals...
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <!-- Startup Dossier Slide-Over Drawer -->
+  <div id="dossier-overlay" class="fixed inset-0 z-40 hidden" aria-modal="true" role="dialog">
+    <div id="dossier-backdrop" class="fixed inset-0 bg-black/70 opacity-0 backdrop-blur-[2px]"></div>
+
+    <div class="fixed inset-y-0 right-0 flex max-w-full pl-8">
+      <aside
+        id="dossier-panel"
+        class="flex h-full w-screen max-w-2xl translate-x-full flex-col border-l border-slate-800 bg-[#0F1523] shadow-2xl"
+      >
+        <!-- Drawer Header -->
+        <div class="flex items-start justify-between gap-4 border-b border-slate-800/90 bg-[#111827] px-6 py-4">
+          <div class="min-w-0 flex-1">
+            <div class="flex flex-wrap items-center gap-2">
+              <h2 id="drawer-name" class="truncate text-lg font-bold text-slate-100">Startup Name</h2>
+              <span id="drawer-score-pill" class="rounded-md border border-emerald-500/30 bg-emerald-500/15 px-2 py-0.5 text-xs font-bold text-emerald-300 font-mono-num">
+                0.0
+              </span>
+            </div>
+            <div class="mt-1.5 flex flex-wrap items-center gap-2 text-xs text-slate-400">
+              <span id="drawer-city" class="inline-flex items-center gap-1"></span>
+              <span class="text-slate-700">·</span>
+              <span id="drawer-sector-badge" class="rounded-full px-2 py-0.5 text-[11px] font-medium"></span>
+              <span id="drawer-stage-badge" class="rounded border border-slate-700 bg-slate-800/80 px-2 py-0.5 text-[11px] font-medium text-slate-300"></span>
+              <a
+                id="drawer-website-link"
+                href="#"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="inline-flex items-center gap-1 text-indigo-400 hover:text-indigo-300 hover:underline"
+              >
+                <span>Website</span>
+                <svg class="h-3 w-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M14 3h7v7m0-7L10 14M5 7v12a2 2 0 002 2h12" />
+                </svg>
+              </a>
+            </div>
+          </div>
+
+          <button
+            id="drawer-close-btn"
+            type="button"
+            aria-label="Close dossier"
+            class="rounded-lg border border-slate-800 bg-[#0B0F19] p-1.5 text-slate-400 transition hover:border-slate-700 hover:text-slate-200"
+          >
+            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+
+        <!-- Drawer Scrollable Body -->
+        <div class="flex-1 space-y-5 overflow-y-auto px-6 py-5">
+          <!-- Description -->
+          <div class="rounded-xl border border-slate-800/90 bg-[#111827] p-4">
+            <div class="mb-1.5 flex items-center justify-between">
+              <h3 class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Company Thesis &amp; Summary</h3>
+              <span id="drawer-source-label" class="text-[11px] text-slate-400 font-mono-num"></span>
+            </div>
+            <p id="drawer-description" class="text-xs leading-relaxed text-slate-300"></p>
+            <div id="drawer-metrics-strip" class="mt-3 flex flex-wrap gap-2 border-t border-slate-800/80 pt-3"></div>
+          </div>
+
+          <!-- 4-Pillar Momentum Breakdown Chart -->
+          <div class="rounded-xl border border-slate-800/90 bg-[#111827] p-4">
+            <div class="mb-3 flex items-center justify-between">
+              <h3 class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">4-Pillar Momentum Breakdown</h3>
+              <span class="text-[11px] text-slate-500 font-mono-num">Weighted 0–100 Index</span>
+            </div>
+            <div class="h-44 w-full">
+              <canvas id="pillar-chart"></canvas>
+            </div>
+            <div id="pillar-details-grid" class="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2"></div>
+          </div>
+
+          <!-- Detected Signals Feed -->
+          <div class="rounded-xl border border-slate-800/90 bg-[#111827] p-4">
+            <div class="mb-3 flex items-center justify-between">
+              <h3 class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Detected Signals Feed</h3>
+              <span id="drawer-signals-count" class="rounded bg-slate-800 px-1.5 py-0.5 text-[10px] font-mono-num text-slate-400">0</span>
+            </div>
+            <div id="drawer-signals-list" class="space-y-2"></div>
+          </div>
+
+          <!-- Analyst Workflow Box -->
+          <div class="rounded-xl border border-slate-800/90 bg-[#111827] p-4">
+            <div class="mb-3 flex items-center justify-between">
+              <h3 class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Analyst Workflow &amp; Screening Note</h3>
+              <button
+                id="copy-screening-btn"
+                type="button"
+                class="inline-flex items-center gap-1.5 rounded-md border border-indigo-500/35 bg-indigo-500/10 px-2.5 py-1 text-[11px] font-medium text-indigo-300 transition hover:bg-indigo-500/20"
+              >
+                <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <rect x="9" y="9" width="13" height="13" rx="2" />
+                  <path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1" />
+                </svg>
+                <span id="copy-screening-label">Copy Screening Note</span>
+              </button>
+            </div>
+
+            <div class="space-y-3">
+              <div>
+                <label for="drawer-status-select" class="mb-1 block text-[11px] font-medium text-slate-400">Pipeline Status</label>
+                <select
+                  id="drawer-status-select"
+                  class="w-full rounded-lg border border-slate-700/80 bg-[#0B0F19] px-3 py-2 text-xs text-slate-200 focus:border-emerald-500/60 focus:outline-none focus:ring-1 focus:ring-emerald-500/40"
+                >
+                  <option value="New Signal">New Signal</option>
+                  <option value="Watching">Watching</option>
+                  <option value="Outreach">Outreach</option>
+                  <option value="Passed">Passed</option>
+                </select>
+              </div>
+
+              <div>
+                <label for="drawer-notes-input" class="mb-1 block text-[11px] font-medium text-slate-400">Analyst Notes</label>
+                <textarea
+                  id="drawer-notes-input"
+                  rows="4"
+                  placeholder="Record founder pedigree, moat assessment, customer traction checks, or outreach next steps..."
+                  class="w-full rounded-lg border border-slate-700/80 bg-[#0B0F19] p-3 text-xs leading-relaxed text-slate-200 placeholder-slate-500 focus:border-emerald-500/60 focus:outline-none focus:ring-1 focus:ring-emerald-500/40"
+                ></textarea>
+              </div>
+
+              <div class="flex items-center justify-between pt-1">
+                <span id="drawer-updated-at" class="text-[11px] text-slate-500 font-mono-num"></span>
+                <button
+                  id="save-workflow-btn"
+                  type="button"
+                  class="inline-flex items-center gap-2 rounded-lg bg-emerald-500 px-4 py-2 text-xs font-semibold text-slate-950 transition hover:bg-emerald-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/50 disabled:opacity-60"
+                >
+                  Save Changes
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2"></div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

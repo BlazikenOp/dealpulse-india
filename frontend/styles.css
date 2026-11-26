@@ -1,0 +1,142 @@
+/* DealPulse India - Bloomberg/PitchBook-inspired Dark Terminal Styles */
+
+:root {
+  --bg-canvas: #0b0f19;
+  --bg-surface: #111827;
+  --bg-elevated: #151e30;
+  --border-subtle: rgba(148, 163, 184, 0.14);
+  --border-strong: rgba(148, 163, 184, 0.25);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  background-color: var(--bg-canvas);
+  color: #e5e7eb;
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.font-mono-num {
+  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Subtle institutional terminal grid backdrop */
+.terminal-backdrop {
+  background-image:
+    radial-gradient(circle at 15% 0%, rgba(16, 185, 129, 0.06), transparent 36%),
+    radial-gradient(circle at 85% 0%, rgba(99, 102, 241, 0.07), transparent 36%);
+}
+
+/* Custom dark scrollbars */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+::-webkit-scrollbar-track {
+  background: #0b0f19;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #243044;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #334155;
+}
+
+/* Range slider styling */
+input[type="range"].score-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 5px;
+  background: #1f2937;
+  border-radius: 999px;
+  outline: none;
+}
+
+input[type="range"].score-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: #10b981;
+  border: 2px solid #0b0f19;
+  cursor: pointer;
+  box-shadow: 0 0 0 1px rgba(16, 185, 129, 0.45);
+  transition: transform 0.12s ease;
+}
+
+input[type="range"].score-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.12);
+}
+
+input[type="range"].score-slider::-moz-range-thumb {
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: #10b981;
+  border: 2px solid #0b0f19;
+  cursor: pointer;
+}
+
+/* Table row hover & selection */
+.deal-row {
+  transition: background-color 0.14s ease, border-color 0.14s ease;
+}
+
+.deal-row:hover {
+  background-color: rgba(30, 41, 59, 0.55);
+}
+
+.deal-row.is-selected {
+  background-color: rgba(16, 185, 129, 0.08);
+}
+
+/* Sortable header button */
+.sort-th {
+  cursor: pointer;
+  user-select: none;
+  transition: color 0.15s ease;
+}
+
+.sort-th:hover {
+  color: #f8fafc;
+}
+
+/* Slide-over drawer transitions */
+#dossier-backdrop {
+  transition: opacity 0.22s ease;
+}
+
+#dossier-panel {
+  transition: transform 0.26s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Pulsing live dot */
+@keyframes pulseRing {
+  0% {
+    transform: scale(0.95);
+    box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.6);
+  }
+  70% {
+    transform: scale(1);
+    box-shadow: 0 0 0 6px rgba(16, 185, 129, 0);
+  }
+  100% {
+    transform: scale(0.95);
+    box-shadow: 0 0 0 0 rgba(16, 185, 129, 0);
+  }
+}
+
+.live-dot {
+  animation: pulseRing 2.4s infinite;
+}
